@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, NavLink, useNavigate, useParams } from 'react-router-dom';
 import { scenesOf } from '../core/model';
 import type { Project } from '../core/types';
 import { useStore } from '../store/store';
+import { useAuth } from '../sync/auth';
+import { isShared, me, setShared, syncEnabled } from '../sync/supabase';
 import { CommandBar, useHotkey, type Command } from '../ui/CommandBar';
 import { exportFDX, exportFountain, parseScriptFile, pickFile } from '../ui/io';
 import { useSpace } from '../ui/theme';
@@ -14,9 +16,24 @@ import { Shots } from './Shots';
 import { Look } from './Look';
 import { Treatment } from './Treatment';
 import { ReviewWorkspace } from './Review';
+import { Characters } from './Characters';
+import { Sets } from './Sets';
+import { Schedule } from './Schedule';
 
-export const WORKSPACES = ['story', 'script', 'board', 'shots', 'look', 'treatment', 'review'] as const;
+export const WORKSPACES = ['story', 'characters', 'script', 'board', 'sets', 'shots', 'schedule', 'look', 'treatment', 'review'] as const;
 export type Workspace = (typeof WORKSPACES)[number];
+export const WS_INFO: Record<Workspace, { icon: string; info: string }> = {
+  story: { icon: 'book', info: 'Logline, beats, outline and timeline: the shape of the story before the script' },
+  characters: { icon: 'users', info: 'A page for each character: looks, wants, flaws, backstory, voice, arc' },
+  script: { icon: 'doc', info: 'Write it as a story, as dialogue only, or as a formatted screenplay' },
+  board: { icon: 'grid', info: 'Storyboard: draw each shot of a scene as a frame' },
+  sets: { icon: 'pin', info: 'Places you shoot: floor plans, photos, and which scenes happen there' },
+  shots: { icon: 'camera', info: 'Shot list: size, angle, lens and movement for every shot, grouped by camera setup' },
+  schedule: { icon: 'clock', info: 'Shoot days by date, and scenes grouped by act, episode or set' },
+  look: { icon: 'palette', info: 'Mood board: reference images and the colour palette of the film' },
+  treatment: { icon: 'film', info: 'Pitch deck: how you will make the film, to show producers or clients' },
+  review: { icon: 'comment', info: 'Send a link, collect notes and approvals on the script and board' },
+};
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function SaveBadge() {
@@ -33,7 +50,14 @@ function ShareDialog({ p, onClose }: { p: Project; onClose: () => void }) {
   const [pw, setPw] = useState(false);
   const [expiry, setExpiry] = useState('7 days');
   const [watermark, setWatermark] = useState(true);
+  const [shared, setSharedState] = useState<boolean | null>(syncEnabled ? null : true);
   const url = `${location.origin}/r/${p.id}`;
+  useEffect(() => { if (syncEnabled) isShared(p.id).then(setSharedState).catch(() => setSharedState(false)); }, [p.id]);
+  const toggleShared = async (on: boolean) => {
+    setSharedState(on);
+    try { await setShared(p.id, on); toast(on ? 'Anyone with the link can now review' : 'Link turned off. It no longer opens.'); }
+    catch { setSharedState(!on); toast('Could not change sharing. Check your connection.'); }
+  };
   return (
     <div className="scrim" onMouseDown={onClose}>
       <div className="dialog" style={{ width: 520 }} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Share">
@@ -47,6 +71,7 @@ function ShareDialog({ p, onClose }: { p: Project; onClose: () => void }) {
             <button className="btn primary" onClick={() => { navigator.clipboard?.writeText(url); toast('Review link copied'); }}><Icon name="link" size={16} />Copy</button>
           </div>
           <div className="col" style={{ gap: 12, marginTop: 18 }}>
+            {syncEnabled && <label className="row"><span className="grow"><b>Anyone with the link can review</b><div className="muted" style={{ fontSize: 13 }}>They can read, leave notes and approve. They can't edit.</div></span><Toggle on={!!shared} onChange={toggleShared} label="Link sharing" /></label>}
             <label className="row"><span className="grow">Require a password</span><Toggle on={pw} onChange={setPw} label="Password" /></label>
             <label className="row"><span className="grow">Watermark with the viewer's name</span><Toggle on={watermark} onChange={setWatermark} label="Watermark" /></label>
             <label className="row"><span className="grow">Link expires after</span>
@@ -56,7 +81,7 @@ function ShareDialog({ p, onClose }: { p: Project; onClose: () => void }) {
             </label>
           </div>
           <p className="muted" style={{ fontSize: 12.5, marginTop: 16 }}>
-            Until sync is connected, review links open on this computer only. Signed, expiring links are issued by the sync server.
+            {syncEnabled ? 'Password, watermark and expiry are not enforced yet; turning the link off works now.' : 'Without an account set up, review links open on this computer only.'}
           </p>
         </div>
         <div className="row" style={{ padding: '12px 22px', borderTop: '1px solid var(--line)', justifyContent: 'flex-end' }}>
@@ -87,7 +112,7 @@ export function ProjectShell() {
   const commands = useMemo<Command[]>(() => {
     if (!p) return [];
     const out: Command[] = [];
-    WORKSPACES.forEach((w, i) => out.push({ id: `ws-${w}`, group: 'Go to', label: cap(w), hint: `Alt+${i + 1}`, icon: ['book', 'doc', 'grid', 'camera', 'palette', 'film', 'comment'][i], run: () => nav(`/p/${p.id}/${w}`) }));
+    WORKSPACES.forEach((w, i) => out.push({ id: `ws-${w}`, group: 'Go to', label: cap(w), hint: `Alt+${i + 1}`, icon: WS_INFO[w].icon, run: () => nav(`/p/${p.id}/${w}`) }));
     scenesOf(p.script).forEach((s) => out.push({ id: `sc-${s.id}`, group: 'Scenes', label: `${s.number}  ${s.heading}`, icon: 'doc', run: () => nav(`/p/${p.id}/script?scene=${s.id}`) }));
     p.script.filter((l) => l.type === 'dialogue' || l.type === 'action').forEach((l) => out.push({ id: `ln-${l.id}`, group: 'Lines', label: l.text.slice(0, 90), icon: 'text', run: () => nav(`/p/${p.id}/script?line=${l.id}`) }));
     p.frames.forEach((f) => out.push({ id: `fr-${f.id}`, group: 'Frames', label: `${f.code}  ${f.caption}`, icon: 'grid', run: () => nav(`/p/${p.id}/board/${f.id}`) }));
@@ -111,18 +136,13 @@ export function ProjectShell() {
     return out;
   }, [p, order, projects, nav, theme, space, update, setTheme]);
 
-  useHotkey('alt+1', () => p && nav(`/p/${p.id}/story`), [p?.id]);
-  useHotkey('alt+2', () => p && nav(`/p/${p.id}/script`), [p?.id]);
-  useHotkey('alt+3', () => p && nav(`/p/${p.id}/board`), [p?.id]);
-  useHotkey('alt+4', () => p && nav(`/p/${p.id}/shots`), [p?.id]);
-  useHotkey('alt+5', () => p && nav(`/p/${p.id}/look`), [p?.id]);
-  useHotkey('alt+6', () => p && nav(`/p/${p.id}/treatment`), [p?.id]);
-  useHotkey('alt+7', () => p && nav(`/p/${p.id}/review`), [p?.id]);
+  // Alt+1…9 jump between workspaces (the list is constant, so the hook count is stable)
+  WORKSPACES.slice(0, 9).forEach((w, i) => useHotkey(`alt+${i + 1}`, () => p && nav(`/p/${p.id}/${w}`), [p?.id]));
 
   if (!p) return <Navigate to="/app" replace />;
   if (!WORKSPACES.includes(ws as Workspace)) return <Navigate to={`/p/${p.id}`} replace />;
 
-  const others = p.members.filter((m) => m !== 'NV');
+  const others = p.members.filter((m) => m !== me().initials);
   return (
     <div className="col" style={{ height: '100%' }}>
       <header className="topbar no-print">
@@ -147,7 +167,7 @@ export function ProjectShell() {
           )}
         </Dropdown>
         <nav className="tabs" style={{ marginLeft: 12 }}>
-          {WORKSPACES.map((w) => <NavLink key={w} to={`/p/${p.id}/${w}`} className={({ isActive }) => (isActive || ws === w ? 'active' : '')}>{cap(w)}</NavLink>)}
+          {WORKSPACES.map((w) => <NavLink key={w} title={WS_INFO[w].info} to={`/p/${p.id}/${w}`} className={({ isActive }) => (isActive || ws === w ? 'active' : '')}>{cap(w)}</NavLink>)}
         </nav>
         <span className="sp" />
         <SaveBadge />
@@ -156,7 +176,7 @@ export function ProjectShell() {
         </button>
         {others.length > 0 && <span className="hide-sm"><Avatars ids={others} /></span>}
         <button className="btn primary" onClick={() => setShare(true)}><Icon name="share" size={17} />Share</button>
-        <Dropdown align="right" trigger={(t) => <button onClick={t} style={{ border: 0, background: 'none', padding: 0, cursor: 'pointer' }} aria-label="Account"><Avatar id="NV" /></button>}>
+        <Dropdown align="right" trigger={(t) => <button onClick={t} style={{ border: 0, background: 'none', padding: 0, cursor: 'pointer' }} aria-label="Account"><Avatar id={me().initials} /></button>}>
           {(close) => (
             <>
               <div className="label" style={{ padding: '8px 10px 4px' }}>Theme</div>
@@ -171,6 +191,7 @@ export function ProjectShell() {
                 <span style={{ width: 16 }} />Assists for this project: {p.ai ? 'on' : 'off'}
               </button>
               <button onClick={() => { close(); nav('/system'); }}><span style={{ width: 16 }} />Design system</button>
+              {syncEnabled && <><hr className="hr" style={{ margin: 4 }} /><div className="muted" style={{ padding: '4px 10px', fontSize: 12.5 }}>{me().email}</div><button onClick={() => { close(); useAuth.getState().signOut(); }}><span style={{ width: 16 }} />Sign out</button></>}
             </>
           )}
         </Dropdown>
@@ -183,6 +204,9 @@ export function ProjectShell() {
       {ws === 'look' && <Look p={p} />}
       {ws === 'treatment' && <Treatment p={p} />}
       {ws === 'review' && <ReviewWorkspace p={p} />}
+      {ws === 'characters' && <Characters p={p} />}
+      {ws === 'sets' && <Sets p={p} />}
+      {ws === 'schedule' && <Schedule p={p} />}
 
       <CommandBar open={cmd} onClose={() => setCmd(false)} commands={commands} />
       {share && <ShareDialog p={p} onClose={() => setShare(false)} />}

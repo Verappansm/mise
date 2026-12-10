@@ -108,6 +108,7 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; line-height:
 .tabs a { display: flex; align-items: center; padding: 0 12px; color: var(--ink2); font-size: 15px; position: relative; transition: color var(--t); }
 .tabs a:hover { color: var(--ink); }
 .tabs a.active { color: var(--ink); font-weight: 600; }
+@media (max-width: 1500px) { .tabs a { padding: 0 8px; font-size: 14.5px; } }
 .tabs a.active::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; background: var(--velvet); }
 .search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); color: var(--muted); cursor: text; min-width: 170px; }
 .statusbar { height: 30px; flex: none; display: flex; align-items: center; gap: 20px; padding: 0 16px; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12.5px; }

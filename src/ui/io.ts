@@ -1,3 +1,4 @@
+import { me } from '../sync/supabase';
 import { parseFDX, parseFountain, toFDX, toFountain } from '../core/fountain';
 import { uid } from '../core/model';
 import type { Project, ScriptLine } from '../core/types';
@@ -72,7 +73,7 @@ export function parseScriptFile(name: string, text: string): { lines: ScriptLine
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'script';
 
 export function exportFountain(p: Project) {
-  download(`${slug(p.title)}.fountain`, toFountain(p.script, { title: p.title, credit: 'Written by', author: 'Nila Varma', draft: p.draft }));
+  download(`${slug(p.title)}.fountain`, toFountain(p.script, { title: p.title, credit: 'Written by', author: p.by ?? me().name, draft: p.draft }));
 }
 export function exportFDX(p: Project) {
   download(`${slug(p.title)}.fdx`, toFDX(p.script), 'application/xml');
@@ -94,7 +95,7 @@ export function blankProject(title: string, kind: Project['kind'], lines?: Scrip
   const commercial = kind === 'commercial';
   return {
     id: uid('pj'), title, kind, subtitle: `${kind[0].toUpperCase()}${kind.slice(1)} · Draft 1`,
-    status: { label: 'New', tone: 'plain' }, footer: 'Created just now', members: ['NV'], cover: commercial ? 'kitchen' : 'empty',
+    status: { label: 'New', tone: 'plain' }, footer: 'Created just now', members: [me().initials], by: me().name, cover: commercial ? 'kitchen' : 'empty',
     updatedAt: Date.now(), draft: 'Draft 1', aspect: commercial ? 16 / 9 : 2.39, format: commercial ? 'av' : 'screenplay',
     logline: '', theme: '', structure: commercial ? '30-second spot' : 'Three-act',
     acts: commercial

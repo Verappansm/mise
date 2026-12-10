@@ -1,5 +1,6 @@
+import { me } from '../sync/supabase';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { characterScenes, framesForScene, moveScene, scenesOf, timeAgo, uid } from '../core/model';
 import { eighths, fmtEighths, paginate } from '../core/pagination';
 import type { Act, Beat, Project } from '../core/types';
@@ -114,7 +115,7 @@ function BeatInspector({ p, b, onClose }: { p: Project; b: Beat; onClose: () => 
       <div className="label">Notes</div>
       {notes.map((c) => <div key={c.id} className="comment"><Avatar id={c.authorId} size="sm" /><div><div className="who">{c.author}<span className="when">{timeAgo(c.at)}</span></div><div>{c.text}</div></div></div>)}
       <input className="input" placeholder="Add a note…" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => {
-        if (e.key === 'Enter' && note.trim()) { update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'beat', id: b.id }, author: 'Nila', authorId: 'NV', text: note.trim(), at: Date.now() }] })); setNote(''); }
+        if (e.key === 'Enter' && note.trim()) { update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'beat', id: b.id }, author: me().first, authorId: me().initials, text: note.trim(), at: Date.now() }] })); setNote(''); }
       }} />
       <button className="btn ghost sm" style={{ marginTop: 18, color: 'var(--error)' }} onClick={() => { update(p.id, (x) => ({ ...x, beats: x.beats.filter((y) => y.id !== b.id) })); onClose(); }}><Icon name="trash" size={15} />Delete beat</button>
     </aside>
@@ -238,7 +239,7 @@ export function Story({ p }: { p: Project }) {
           {p.characters.map((c) => (
             <div key={c.id} className="row" style={{ padding: '7px 0', gap: 12 }}>
               <span className="chip" style={{ width: 34, height: 34, justifyContent: 'center', background: 'var(--sunk)' }}>{c.short}</span>
-              <div className="grow"><div style={{ fontWeight: 500 }}>{c.name}</div><div className="muted" style={{ fontSize: 13 }}>{c.desc}</div></div>
+              <div className="grow"><Link to={`/p/${p.id}/characters?c=${c.id}`} style={{ fontWeight: 500, display: 'block' }}>{c.name}</Link><div className="muted" style={{ fontSize: 13 }}>{c.desc}</div></div>
               <span className="muted" style={{ fontSize: 13 }}>{matrix.get(c.id)?.size ?? 0} sc</span>
             </div>
           ))}
@@ -287,6 +288,7 @@ export function Story({ p }: { p: Project }) {
             <>
               <div className="row" style={{ marginBottom: 18 }}><span className="serif grow" style={{ fontSize: 40 }}>Characters</span>
                 <button className="btn" onClick={() => update(p.id, (x) => ({ ...x, characters: [...x.characters, { id: uid('ch'), name: 'New', short: 'N', desc: '' }] }))}><Icon name="plus" size={16} />Character</button>
+                <Link className="btn" style={{ marginLeft: 8 }} to={`/p/${p.id}/characters`}><Icon name="users" size={16} />Full profiles</Link>
               </div>
               <div className="panel" style={{ overflow: 'auto' }}>
                 <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -309,7 +311,7 @@ export function Story({ p }: { p: Project }) {
           )}
           {tab === 'places' && (
             <>
-              <span className="serif" style={{ fontSize: 40 }}>Places</span>
+              <div className="row"><span className="serif grow" style={{ fontSize: 40 }}>Places</span><Link className="btn" to={`/p/${p.id}/sets`}><Icon name="pin" size={16} />Open Sets: floor plans and photos</Link></div>
               <div className="col" style={{ gap: 10, marginTop: 18, maxWidth: 700 }}>
                 {[...new Set(scenes.map((s) => s.heading.replace(/^(INT|EXT|EST|INT\.?\/EXT|I\/E)[. ]+/i, '').split(' - ')[0].trim()))].filter(Boolean).map((pl) => {
                   const n = scenes.filter((s) => s.heading.includes(pl)).length;

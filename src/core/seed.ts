@@ -1,7 +1,7 @@
 // Demo projects that match the design screens. Built through the same model
 // functions the app uses, so links and hashes are real.
 import { coveredText, hashText, uid } from './model';
-import { preset } from './sketch';
+import { line, PLAN_STAMPS, preset, rect } from './sketch';
 import type { Beat, Character, Comment, Frame, LookRef, Project, ScriptLine, Setup } from './types';
 
 const MIN = 60_000;
@@ -75,7 +75,20 @@ function lowTide(now: number): Project {
   [a2, josephD, a3].forEach((l) => (l.rev = 'blue'));
 
   const characters: Character[] = [
-    { id: uid('ch'), name: 'Meera', short: 'M', desc: 'Ferry pilot, 40s' },
+    {
+      id: uid('ch'), name: 'Meera', short: 'M', desc: 'Ferry pilot, 40s', age: '40s', role: 'Lead', traits: ['Stubborn', 'Quiet', 'Loyal'],
+      profile: {
+        look: 'Sun-dark, hair tied back, her father\'s watch on a wrist too thin for it. Steers with two fingers.',
+        personality: 'Says less than she means. Funny only with Joseph.',
+        wants: 'To run the last ferry tonight exactly the way her father did.',
+        needs: 'To let the route end, and choose something for herself.',
+        flaw: 'Rules as a way of not feeling. She will not ask for help.',
+        backstory: 'Took over the Vypin route at nineteen, the year her father drowned when the engine died under the old bridge.',
+        voice: 'Short sentences. Malayalam when it matters.',
+        arc: 'From keeping the route to giving it away: she takes Anu across, off the timetable.',
+        relationships: 'Joseph taught her the river. Anu reminds her of who she was before the route.',
+      },
+    },
     { id: uid('ch'), name: 'Anu', short: 'An', desc: 'Runaway, 16' },
     { id: uid('ch'), name: 'Joseph', short: 'J', desc: 'Deckhand, 60s' },
     { id: uid('ch'), name: 'Roy', short: 'R', desc: "Anu's father, 50s" },
@@ -152,7 +165,31 @@ function lowTide(now: number): Project {
     theme: 'What you owe the people who taught you the way across.',
     structure: 'Save the Cat',
     acts: [{ name: 'Act One', pages: 'Pages 1-25' }, { name: 'Act Two A', pages: 'Pages 25-55' }, { name: 'Act Two B', pages: 'Pages 55-85' }, { name: 'Act Three', pages: 'Pages 85-104' }],
-    characters, places: [{ id: uid('pl'), name: 'Vypin Jetty', note: 'Sodium lamp, tyres on the wall' }, { id: uid('pl'), name: 'Ferry wheelhouse', note: 'Fluorescent tube, chart table' }],
+    characters, places: [
+      {
+        id: uid('pl'), name: 'Vypin Jetty', note: 'Sodium lamp, tyres on the wall', desc: 'Concrete jetty, one sodium lamp, old tyres hung on the wall as fenders. Generator access from the ticket shed; tide changes the height by a metre.',
+        plan: [rect(80, 420, 840, 150, { width: 9 }), line(80, 420, 80, 140, { width: 9 }), rect(120, 160, 180, 130, { width: 3 }), ...PLAN_STAMPS.Tree(780, 180), ...PLAN_STAMPS.Camera(620, 650), ...PLAN_STAMPS.Actor(500, 470)],
+        labels: [{ id: uid('lb'), x: 210, y: 225, text: 'Ticket shed' }, { id: uid('lb'), x: 500, y: 540, text: 'Jetty' }, { id: uid('lb'), x: 500, y: 700, text: 'Water' }],
+      },
+      {
+        id: uid('pl'), name: 'Ferry', note: 'Fluorescent tube, chart table', desc: 'Old wooden passenger ferry. Wheelhouse up front (tight: nothing wider than 32mm), open deck behind it. Built as a set on a gimbal for the wheelhouse scenes.',
+        plan: [rect(120, 120, 760, 520, { width: 9 }), line(120, 300, 880, 300, { width: 9 }), ...PLAN_STAMPS.Door(500, 300), ...PLAN_STAMPS.Window(300, 120), ...PLAN_STAMPS.Window(700, 120), ...PLAN_STAMPS.Table(260, 210), ...PLAN_STAMPS.Camera(720, 420), ...PLAN_STAMPS.Actor(500, 200), ...PLAN_STAMPS.Actor(440, 470)],
+        labels: [{ id: uid('lb'), x: 650, y: 210, text: 'Wheelhouse' }, { id: uid('lb'), x: 300, y: 560, text: 'Deck' }],
+      },
+    ],
+    sceneMeta: {
+      [id14]: {
+        story: "The ferry noses into Vypin. Under the lamp, a man is waiting: Roy, Anu's father. Anu steps back. Meera sees it all, and for the first time in thirty years she doesn't stop.",
+        cues: [
+          { id: uid('cue'), kind: 'music', title: 'Engine theme, low', desc: 'Cello drone under the engine; drops out completely when Meera pulls the throttle.', length: '0:45' },
+          { id: uid('cue'), kind: 'camera', title: 'Slow push through the glass', desc: 'From the wheelhouse, slow push in on Meera through the wet glass while the jetty slides past.' },
+        ],
+      },
+    },
+    schedule: [
+      { id: uid('day'), date: '2027-01-11', call: '17:30', sceneIds: [sc('5'), sc('10'), sc('14')], notes: 'Night exteriors at the jetty. Rain towers on standby.' },
+      { id: uid('day'), date: '2027-01-12', call: '14:00', sceneIds: [sc('2'), sc('7'), sc('13'), sc('15')], notes: 'Wheelhouse set on the gimbal.' },
+    ],
     beats, script, revision: { current: 'blue', date: '08 Dec 2026' }, lockedPages: false,
     setups, frames, look,
     lookNotes: [

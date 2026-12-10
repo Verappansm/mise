@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { avRuntime, boardVersionHash, framesForScene, scenesOf, timeAgo, uid } from '../core/model';
 import { paginate } from '../core/pagination';
 import type { Comment, Frame, Project } from '../core/types';
 import { useStore } from '../store/store';
+import { me, reviewAddComment, reviewDecide, reviewGet, reviewResolve, syncEnabled } from '../sync/supabase';
 import { Avatar, Icon, Mark, Seg, Sketch, Toggle, toast } from '../ui/ui';
 import { useSpace } from '../ui/theme';
 import { AnimaticPlayer } from './Animatic';
@@ -42,12 +43,51 @@ function NoteThread({ c, all, onResolve, onReply, label }: { c: Comment; all: Co
   );
 }
 
+/** The project behind a review link: from this computer if it's ours, otherwise the shared copy. */
+function useReviewProject(id?: string) {
+  const local = useStore((s) => (id ? s.projects[id] : undefined));
+  const storeUpdate = useStore((s) => s.update);
+  const [remote, setRemote] = useState<Project | null | undefined>(undefined);
+  const fromServer = !local && syncEnabled && !!id;
+  useEffect(() => {
+    if (!fromServer || !id) return;
+    let live = true;
+    const fetch = () => reviewGet(id).then((x) => { if (live) setRemote(x); }).catch(() => { if (live) setRemote((r) => r ?? null); });
+    fetch();
+    const t = setInterval(fetch, 20000);
+    return () => { live = false; clearInterval(t); };
+  }, [fromServer, id]);
+  if (!fromServer) return { p: local, update: storeUpdate, loading: false };
+  const update = (pid: string, fn: (p: Project) => Project) => {
+    if (!remote) return;
+    const next = fn(remote);
+    setRemote(next);
+    sendReviewChanges(pid, remote, next).catch(() => toast('That note did not save. Check your connection and try again.'));
+  };
+  return { p: remote ?? undefined, update, loading: remote === undefined };
+}
+
+/** A reviewer can only add notes, resolve them and decide on a round: send just those. */
+async function sendReviewChanges(id: string, a: Project, b: Project) {
+  const old = new Map(a.comments.map((c) => [c.id, c]));
+  for (const c of b.comments) {
+    const o = old.get(c.id);
+    if (!o) await reviewAddComment(id, c);
+    else if (c.resolved && !o.resolved) await reviewResolve(id, c.id, c.resolved.by);
+  }
+  const decided = new Set<number>();
+  for (const ap of b.approvals.filter((x) => !a.approvals.includes(x))) { await reviewDecide(id, ap.round, 'approved', ap); decided.add(ap.round); }
+  for (const r of b.rounds) {
+    const o = a.rounds.find((x) => x.number === r.number);
+    if (o && o.status !== r.status && r.status !== 'open' && !decided.has(r.number)) await reviewDecide(id, r.number, r.status, null);
+  }
+}
+
 export function PublicReview() {
   useSpace('review');
   const { id } = useParams();
   const [params] = useSearchParams();
-  const p = useStore((s) => (id ? s.projects[id] : undefined));
-  const update = useStore((s) => s.update);
+  const { p, update, loading } = useReviewProject(id);
   const [tab, setTab] = useState<'script' | 'board' | 'treatment' | 'animatic'>((params.get('tab') as 'board') ?? 'board');
   const [compare, setCompare] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
@@ -60,7 +100,14 @@ export function PublicReview() {
   const [play, setPlay] = useState(false);
   const frames = useMemo(() => (p ? masterFrames(p) : []), [p]);
   const pag = useMemo(() => (p ? paginate(p.script) : null), [p]);
-  if (!p || !pag) return <div style={{ padding: 60 }} className="serif">This review link is not available on this computer.</div>;
+  if (loading) return <div style={{ padding: 60 }} className="muted">Opening…</div>;
+  if (!p || !pag) return (
+    <div style={{ padding: 60, maxWidth: 640 }}>
+      <Mark />
+      <div className="serif" style={{ fontSize: 32, marginTop: 24 }}>This review link isn't open</div>
+      <p className="ink2">{syncEnabled ? 'The project may not be shared any more, or the link is mistyped. Ask the director to send it again.' : 'Review links open on this computer only until sync is set up.'}</p>
+    </div>
+  );
 
   const round = p.rounds[p.rounds.length - 1];
   const prevRound = p.rounds[p.rounds.length - 2];
@@ -275,7 +322,7 @@ export function ReviewWorkspace({ p }: { p: Project }) {
               <div key={c.id} className="panel row" style={{ padding: '12px 16px', gap: 12, alignItems: 'flex-start' }}>
                 <Avatar id={c.authorId} size="sm" />
                 <div className="grow"><div><b>{c.author}</b><span className="muted"> on </span><button className="btn ghost sm" style={{ padding: '0 4px', height: 22 }} onClick={w.go}>{w.label}</button><span className="when muted" style={{ fontSize: 12.5 }}> {timeAgo(c.at)}</span></div><div>{c.text}</div></div>
-                <button className="btn sm" onClick={() => update(p.id, (x) => ({ ...x, comments: x.comments.map((y) => (y.id === c.id ? { ...y, resolved: { by: 'Nila', at: Date.now() } } : y)) }))}><Icon name="check" size={14} />Resolve</button>
+                <button className="btn sm" onClick={() => update(p.id, (x) => ({ ...x, comments: x.comments.map((y) => (y.id === c.id ? { ...y, resolved: { by: me().first, at: Date.now() } } : y)) }))}><Icon name="check" size={14} />Resolve</button>
               </div>
             ); })}
             {!open.length && <p className="muted">Nothing open.</p>}

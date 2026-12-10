@@ -19,7 +19,7 @@ const routes = [
   ['landing', '/'], ['system', '/system'], ['home', '/app'],
   ['story', '/p/low-tide/story'], ['script', '/p/low-tide/script'], ['board', '/p/low-tide/board'],
   ['shots', '/p/low-tide/shots'], ['look', '/p/low-tide/look'], ['review-ws', '/p/ondu-first-light/review'],
-  ['av', '/p/ondu-first-light/script'], ['treatment', '/p/ondu-first-light/treatment'], ['print', '/p/low-tide/script?print=1'],
+  ['av', '/p/ondu-first-light/script'], ['characters', '/p/low-tide/characters'], ['sets', '/p/low-tide/sets'], ['schedule', '/p/low-tide/schedule'], ['treatment', '/p/ondu-first-light/treatment'], ['print', '/p/low-tide/script?print=1'],
 ];
 for (const [name, path] of routes) {
   await page.goto(base + path, { waitUntil: 'networkidle' });
@@ -85,6 +85,66 @@ check(await page.getByText(/Round 2 approved by/).count() === 1, 'client approva
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForTimeout(300);
 check(await page.getByText(/Round 2 approved by/).count() === 1, 'approval survives reload (IndexedDB)');
+
+// Characters: profile fields save
+await page.goto(base + '/p/low-tide/characters');
+await page.getByPlaceholder('Add a trait…').fill('Brave');
+await page.getByPlaceholder('Add a trait…').press('Enter');
+await page.waitForTimeout(200);
+check(await page.getByText('Brave', { exact: true }).count() >= 1, 'character trait added');
+
+// Writing modes: story and dialogue edit the same script
+await page.goto(base + '/p/low-tide/script');
+await page.getByRole('tab', { name: 'Story' }).first().click();
+await page.waitForTimeout(200);
+check(await page.getByText('Use as screenplay action').count() >= 1, 'story mode shows scene prose');
+await snap('story-mode');
+await page.getByRole('tab', { name: 'Dialogue' }).first().click();
+await page.waitForTimeout(200);
+const said = page.getByLabel('MEERA says').first();
+await said.click();
+await page.keyboard.press('End');
+await page.keyboard.press('Enter');
+await page.keyboard.type('Hold on.');
+await page.waitForTimeout(300);
+await snap('dialogue-mode');
+await page.getByRole('tab', { name: 'Screenplay' }).first().click();
+await page.waitForTimeout(300);
+check(await page.locator('.el-dialogue', { hasText: 'Hold on.' }).count() === 1, 'dialogue mode line appears in the screenplay');
+
+// Cue in the scene inspector
+await page.getByRole('button', { name: 'Add music, sequence or camera move' }).first().click();
+await page.getByRole('button', { name: 'Fight or action' }).click();
+await page.waitForTimeout(200);
+check(await page.getByPlaceholder('Who fights, the moves in order, how it ends').count() === 1, 'fight sequence cue added');
+
+// Schedule: plan by set fills days
+await page.goto(base + '/p/low-tide/schedule');
+await page.getByRole('button', { name: 'Plan by set' }).first().click();
+await page.waitForTimeout(300);
+check(await page.getByText('Every scene is on a shoot day.').count() === 1, 'plan by set schedules every scene');
+await snap('schedule-planned');
+await page.getByRole('tab', { name: 'By act' }).click();
+await page.waitForTimeout(200);
+await snap('schedule-acts');
+
+// Sets: draw a wall on the plan
+await page.goto(base + '/p/low-tide/sets');
+const pad = page.getByLabel('Drawing area');
+const box = await pad.boundingBox();
+const before = await page.locator('svg path').count();
+await page.mouse.move(box.x + 40, box.y + 40); await page.mouse.down(); await page.mouse.move(box.x + 200, box.y + 40, { steps: 5 }); await page.mouse.up();
+await page.waitForTimeout(200);
+check(await page.locator('svg path').count() > before, 'a wall can be drawn on the set plan');
+await snap('sets-drawn');
+
+// New project opens on writing
+await page.goto(base + '/app');
+await page.getByRole('button', { name: 'New project' }).first().click();
+await page.getByLabel('Title').fill('Smoke Test Film');
+await page.locator('.dialog button.panel').first().click();
+await page.waitForTimeout(300);
+check(/\/script$/.test(page.url()) && await page.getByText('Use as screenplay action').count() === 0 && await page.getByLabel(/Story of scene/).count() === 1, 'new project opens on story writing');
 
 await browser.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

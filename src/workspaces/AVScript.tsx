@@ -1,3 +1,4 @@
+import { me } from '../sync/supabase';
 import { FORMAT_OPTIONS } from '../core/types';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -202,7 +203,7 @@ export function AVScript({ p, onFormat }: { p: Project; onFormat: (f: PageFormat
                   <input className="input" placeholder="Reply to the client…" value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={(e) => {
                     if (e.key !== 'Enter' || !reply.trim()) return;
                     const root = frameComments.find((c) => !c.parentId);
-                    update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'frame', id: selFrame.id }, author: 'Nila Varma', authorId: 'NV', text: reply.trim(), at: Date.now(), parentId: root?.id }] }));
+                    update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'frame', id: selFrame.id }, author: me().name, authorId: me().initials, text: reply.trim(), at: Date.now(), parentId: root?.id }] }));
                     setReply('');
                   }} />
                 </div>

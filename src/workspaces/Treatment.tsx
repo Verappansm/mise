@@ -1,3 +1,4 @@
+import { me } from '../sync/supabase';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { avRuntime, scenesOf, uid } from '../core/model';
 import type { Project, TreatmentBlock, TreatmentPage } from '../core/types';
@@ -97,7 +98,7 @@ export function Slide({ p, page, index, editing = false, onChange }: { p: Projec
     <div style={{ padding: page.layout === 'split' ? '64px 58px 0' : '70px 110px 0', color: '#231A15', height: '100%', boxSizing: 'border-box', position: 'relative' }}>
       {page.blocks.map((b, i) => <Block key={i} p={p} b={b} editing={editing} onChange={(nb) => set(i, nb)} accent={accent} onRemove={() => remove(i)} />)}
       <div style={{ position: 'absolute', left: page.layout === 'split' ? 58 : 110, right: page.layout === 'split' ? 58 : 110, bottom: 30, display: 'flex', justifyContent: 'space-between', font: '400 14px var(--sans)', color: '#8A7E70' }}>
-        <span>{p.title} · Nila Varma</span><span>{index + 1} / {p.treatment.pages.length}</span>
+        <span>{p.title} · {p.by ?? me().name}</span><span>{index + 1} / {p.treatment.pages.length}</span>
       </div>
     </div>
   );

@@ -255,6 +255,8 @@ export interface Project {
   episodes?: Episode[];
   schedule?: ShootDay[];
   notes?: string;
+  /** Name of the person who made it, for title pages and treatment footers. */
+  by?: string;
   /** Supabase user id of the owner, once synced. */
   owner?: string;
 }

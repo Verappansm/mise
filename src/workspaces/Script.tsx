@@ -1,3 +1,6 @@
+import { me } from '../sync/supabase';
+import { StoryWriter, DialogueWriter } from './Writers';
+import { SceneCues } from './Cues';
 import { FORMAT_OPTIONS } from '../core/types';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKE } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -389,7 +392,7 @@ function SceneInspector({ p, sceneId, sceneLines, onOpenBoard }: { p: Project; s
 
   const addComment = () => {
     if (!draft.trim()) return;
-    update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'scene', id: scene.id }, author: 'Nila', authorId: 'NV', text: draft.trim(), at: Date.now() }] }));
+    update(p.id, (x) => ({ ...x, comments: [...x.comments, { id: uid('cm'), target: { kind: 'scene', id: scene.id }, author: me().first, authorId: me().initials, text: draft.trim(), at: Date.now() }] }));
     setDraft('');
   };
 
@@ -428,6 +431,8 @@ function SceneInspector({ p, sceneId, sceneLines, onOpenBoard }: { p: Project; s
         </div>
       </div>
       {starred > 0 && <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>The starred lines changed in this revision.{changed.length > 0 && ` Frames ${changed.map((f) => f.code).join(' and ')} were drawn from an earlier draft.`}</p>}
+      <div className="label">Music, sequences and camera</div>
+      <SceneCues p={p} sceneId={scene.id} />
       <div className="label">Comments · {comments.length}</div>
       {roots.map((c) => (
         <div key={c.id}>
@@ -530,6 +535,8 @@ export function Script({ p }: { p: Project }) {
         </div>
       )}
       {view === 'screenplay' && <ScreenplayEditor p={p} zoom={zoom} focusMode={focusMode} />}
+      {view === 'story' && <StoryWriter p={p} onFormat={setView} />}
+      {view === 'dialogue' && <DialogueWriter p={p} onFormat={setView} />}
       {view === 'split' && <SplitPage p={p} onFormat={setView} />}
       {view === 'av' && <AVScript p={p} onFormat={setView} />}
     </>
