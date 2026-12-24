@@ -96,6 +96,8 @@ function tourProject(current: string | null): string | null {
 
 export function startFullTour(current: string | null) {
   markTourSeen();
+  // a new account has nothing to tour: add the sample film first (it can be deleted afterwards)
+  if (!useStore.getState().order.length) useStore.getState().addSamples();
   const pid = tourProject(current);
   useGuide.getState().start(pid ? STEPS : STEPS.filter((s) => s.ws === 'home' || s.ws === 'any'), pid);
 }
@@ -306,7 +308,7 @@ export function WelcomePrompt() {
         <div style={{ padding: '28px 30px 10px' }}>
           <div className="serif" style={{ fontSize: 34, lineHeight: 1.1 }}>Welcome{me().first ? `, ${me().first}` : ''}.</div>
           <p className="ink2" style={{ fontSize: 16, lineHeight: 1.55 }}>Want a quick tour? It walks through every part of Mise (story, characters, writing, storyboard, sets, shots, schedule and pitch) using a sample film, in about three minutes.</p>
-          <p className="muted" style={{ fontSize: 13.5 }}>You can take it again any time from the ? button.</p>
+          <p className="muted" style={{ fontSize: 13.5 }}>{useStore.getState().order.length ? '' : 'It adds a sample film and ad to your projects; delete them whenever you like. '}You can take the tour again any time from the ? button.</p>
         </div>
         <div className="row" style={{ padding: '12px 30px 24px', gap: 8, justifyContent: 'flex-end' }}>
           <button className="btn ghost" onClick={later}>Not now</button>
