@@ -431,8 +431,10 @@ function SceneInspector({ p, sceneId, sceneLines, onOpenBoard }: { p: Project; s
         </div>
       </div>
       {starred > 0 && <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>The starred lines changed in this revision.{changed.length > 0 && ` Frames ${changed.map((f) => f.code).join(' and ')} were drawn from an earlier draft.`}</p>}
-      <div className="label">Music, sequences and camera</div>
-      <SceneCues p={p} sceneId={scene.id} />
+      <div data-tour="cues">
+        <div className="label">Music, sequences and camera</div>
+        <SceneCues p={p} sceneId={scene.id} />
+      </div>
       <div className="label">Comments · {comments.length}</div>
       {roots.map((c) => (
         <div key={c.id}>
@@ -518,7 +520,7 @@ export function Script({ p }: { p: Project }) {
           <button className={`btn ${p.lockedPages ? '' : 'ghost'} icon`} title={p.lockedPages ? 'Scene numbers locked: new scenes get A-numbers' : 'Lock scene numbers'} onClick={() => { update(p.id, (x) => ({ ...x, lockedPages: !x.lockedPages })); toast(p.lockedPages ? 'Scene numbers unlocked' : 'Scene numbers locked. New scenes get A-numbers.'); }} aria-pressed={p.lockedPages}><Icon name="lock" size={17} /></button>
           {!p.lockedPages && <button className="btn ghost sm" onClick={() => { let n = 0; update(p.id, (x) => ({ ...x, script: x.script.map((l) => (l.type === 'scene' ? { ...l, sceneNumber: String(++n) } : l)) })); toast('Scenes renumbered'); }}>Renumber</button>}
           <span className="sp" />
-          <Seg value={view} onChange={setView} options={FORMAT_OPTIONS} />
+          <span data-tour="formats"><Seg value={view} onChange={setView} options={FORMAT_OPTIONS} /></span>
           <button className={`btn ${focusMode ? '' : 'ghost'} icon`} title="Focus mode" onClick={() => setFocusMode((f) => !f)} aria-pressed={focusMode}><Icon name="expand" size={17} /></button>
           <select className="select" style={{ width: 82 }} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="Zoom">
             {[0.7, 0.85, 1, 1.15, 1.3].map((z) => <option key={z} value={z}>{Math.round(z * 100)}%</option>)}

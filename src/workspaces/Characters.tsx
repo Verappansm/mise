@@ -44,7 +44,7 @@ export function Characters({ p }: { p: Project }) {
   return (
     <>
       <div className="ws">
-        <aside className="side" style={{ width: 320, padding: '18px 14px' }}>
+        <aside className="side" data-tour="char-list" style={{ width: 320, padding: '18px 14px' }}>
           <div className="row" style={{ padding: '0 8px 12px' }}>
             <span className="label grow" style={{ margin: 0 }}>Characters · {p.characters.length}</span>
             <button className="btn sm" onClick={() => add()}><Icon name="plus" size={15} />Add</button>
@@ -71,7 +71,7 @@ export function Characters({ p }: { p: Project }) {
           {!sel ? (
             <Empty title="No characters yet"><p>Give each person a page: who they are, what they want, what they're hiding, how they talk.</p><button className="btn primary" onClick={() => add()}><Icon name="plus" size={16} />Add a character</button></Empty>
           ) : (
-            <div style={{ maxWidth: 980 }}>
+            <div data-tour="char-profile" style={{ maxWidth: 980 }}>
               <div className="row" style={{ alignItems: 'flex-start', gap: 28, flexWrap: 'wrap' }}>
                 <div style={{ width: 200 }}>
                   <button onClick={async () => { const img = await pickImage(); if (img) set(sel.id, { image: img }); }} style={{ width: 200, height: 250, border: '1px dashed var(--line)', background: 'var(--sunk)', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', overflow: 'hidden', borderRadius: 4 }} aria-label="Upload photo">

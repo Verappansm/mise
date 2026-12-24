@@ -10,6 +10,9 @@ import { SignIn } from './pages/SignIn';
 import { ProjectShell } from './workspaces/ProjectShell';
 import { PublicReview } from './workspaces/Review';
 import { DesignSystem } from './pages/DesignSystem';
+import { HelpPanel, Tour, useGuideKeys, WelcomePrompt } from './ui/Guide';
+
+function GuideKeys() { useGuideKeys(); return null; }
 
 function ProjectIndex() {
   const { id } = useParams();
@@ -58,6 +61,10 @@ export function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toaster />
+      <Tour />
+      <HelpPanel />
+      <WelcomePrompt />
+      <GuideKeys />
     </BrowserRouter>
   );
 }

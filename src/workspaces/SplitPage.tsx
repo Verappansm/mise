@@ -127,7 +127,7 @@ export function SplitPage({ p, onFormat }: { p: Project; onFormat: (f: PageForma
         </button>
         <button className={`btn ${translit ? '' : 'ghost'}`} onClick={() => setTranslit((t) => !t)} aria-pressed={translit}>Transliterate {translit ? 'on' : 'off'}</button>
         <span className="sp" />
-        <Seg value="split" onChange={onFormat} options={FORMAT_OPTIONS} />
+        <span data-tour="formats"><Seg value="split" onChange={onFormat} options={FORMAT_OPTIONS} /></span>
       </div>
       <div className="ws">
         <div className="main desk">

@@ -173,7 +173,7 @@ export function Shots({ p }: { p: Project }) {
         <button className="btn" onClick={() => { download(`${p.title.replace(/\W+/g, '-').toLowerCase()}-shots-for-scheduling.csv`, shotListCSV(p), 'text/csv'); toast('Shot list exported as CSV for StudioBinder or Movie Magic import'); }}>Send to scheduling</button>
       </div>
       <div className="ws">
-        <div className="main" style={{ padding: 24 }}>
+        <div className="main" data-tour="shots" style={{ padding: 24 }}>
           <div className="panel row" style={{ padding: '14px 18px', marginBottom: 18, gap: 14 }}>
             {cov.uncovered.length ? (
               <><Icon name="flag" style={{ color: 'var(--velvet)' }} /><span className="grow"><b>{cov.uncovered.length} of {cov.needed.length} lines have no shot.</b> <span className="ink2">First: “{cov.uncovered[0].text.slice(0, 70)}{cov.uncovered[0].text.length > 70 ? '…' : ''}”</span></span>

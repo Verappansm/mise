@@ -159,3 +159,22 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; line-height:
   body { background: #fff; }
   .no-print { display: none !important; }
 }
+
+/* ---------- guided tour and help ---------- */
+.tour { position: fixed; inset: 0; z-index: 120; }
+.tour-block { position: fixed; inset: 0; }
+.tour-dim { position: fixed; inset: 0; background: rgba(12, 11, 10, .58); pointer-events: none; }
+.tour-spot { position: fixed; border-radius: var(--r-panel); box-shadow: 0 0 0 2px var(--velvet), 0 0 0 9999px rgba(12, 11, 10, .58); pointer-events: none; transition: left 160ms ease-out, top 160ms ease-out, width 160ms ease-out, height 160ms ease-out; }
+.tour-card { position: fixed; width: min(400px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); padding: 14px 18px 16px; transition: left 160ms ease-out, top 160ms ease-out; }
+.tour-dots { display: flex; gap: 4px; margin-top: 16px; flex-wrap: wrap; }
+.tour-dots span { width: 14px; height: 3px; border-radius: 2px; background: var(--line); }
+.tour-dots span.done { background: var(--muted); }
+.tour-dots span.on { background: var(--velvet); width: 22px; }
+.help-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: var(--shadow); padding: 22px 26px 30px; overflow-y: auto; }
+.help-action { display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; transition: border-color var(--t); }
+.help-action:hover { border-color: var(--velvet); }
+.help-action svg { color: var(--velvet); margin-top: 2px; flex: none; }
+.help-action > span, .help-row > span { display: flex; flex-direction: column; gap: 2px; }
+.help-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 11px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; border-radius: 2px; }
+.help-row:not(:disabled):hover { background: var(--sunk); }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }

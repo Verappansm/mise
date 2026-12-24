@@ -4,6 +4,7 @@ import { scenesOf } from '../core/model';
 import type { Project } from '../core/types';
 import { useStore } from '../store/store';
 import { useAuth } from '../sync/auth';
+import { HelpButton } from '../ui/Guide';
 import { isShared, me, setShared, syncEnabled } from '../sync/supabase';
 import { CommandBar, useHotkey, type Command } from '../ui/CommandBar';
 import { exportFDX, exportFountain, parseScriptFile, pickFile } from '../ui/io';
@@ -175,7 +176,8 @@ export function ProjectShell() {
           <Icon name="search" size={17} /><span style={{ flex: 1, textAlign: 'left' }}>Search</span><span className="kbd">Ctrl K</span>
         </button>
         {others.length > 0 && <span className="hide-sm"><Avatars ids={others} /></span>}
-        <button className="btn primary" onClick={() => setShare(true)}><Icon name="share" size={17} />Share</button>
+        <HelpButton />
+        <button className="btn primary" data-tour="share" onClick={() => setShare(true)}><Icon name="share" size={17} />Share</button>
         <Dropdown align="right" trigger={(t) => <button onClick={t} style={{ border: 0, background: 'none', padding: 0, cursor: 'pointer' }} aria-label="Account"><Avatar id={me().initials} /></button>}>
           {(close) => (
             <>

@@ -257,7 +257,7 @@ export function Board({ p, frameId }: { p: Project; frameId?: string }) {
             <button className="btn primary" onClick={add}><Icon name="plus" size={16} />Frame</button>
           </div>
           {frames.length ? (
-            <div style={{ display: 'grid', gridTemplateColumns: cols, gap: '26px 24px' }}>
+            <div data-tour="board-grid" style={{ display: 'grid', gridTemplateColumns: cols, gap: '26px 24px' }}>
               {frames.map((f) => (
                 <FrameCard key={f.id} p={p} f={f} selected={sel?.id === f.id} onSelect={() => setSelId(f.id)} onReview={() => setReviewing(f)} onOpen={() => nav(`/p/${p.id}/board/${f.id}`)} onDrop={(d) => reorder(d, f.id)} />
               ))}
@@ -283,7 +283,7 @@ export function Board({ p, frameId }: { p: Project; frameId?: string }) {
           )}
         </div>
         {frames.length > 0 && (
-          <div style={{ borderTop: '1px solid var(--line)', padding: '12px 28px 14px', background: 'var(--surface)' }}>
+          <div data-tour="animatic" style={{ borderTop: '1px solid var(--line)', padding: '12px 28px 14px', background: 'var(--surface)' }}>
             <div className="row" style={{ marginBottom: 10, gap: 14 }}>
               <button className="btn icon" onClick={anim.toggle} aria-label={anim.playing ? 'Pause animatic' : 'Play animatic'}><Icon name={anim.playing ? 'pause' : 'play'} size={17} /></button>
               <span className="tnum" style={{ fontWeight: 600, fontSize: 16 }}>{fmtTimecode(anim.t)}</span>

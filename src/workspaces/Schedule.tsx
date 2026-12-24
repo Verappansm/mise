@@ -120,7 +120,7 @@ export function Schedule({ p }: { p: Project }) {
   return (
     <>
       <div className="toolbar">
-        <Seg value={view} onChange={setView} options={views} />
+        <span data-tour="schedule-views"><Seg value={view} onChange={setView} options={views} /></span>
         <span className="sp" />
         {view === 'days' && <>
           {unscheduled.length > 0 && <button className="btn" onClick={planBySet} title="Make shoot days from unscheduled scenes, grouped by set"><Icon name="pin" size={16} />Plan by set</button>}

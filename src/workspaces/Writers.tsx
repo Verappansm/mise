@@ -18,7 +18,7 @@ function Toolbar({ p, onFormat, onAdd, hint }: { p: Project; onFormat: (f: PageF
       <button className="btn" onClick={onAdd}><Icon name="plus" size={16} />Scene</button>
       <span className="muted hide-sm">{hint}</span>
       <span className="sp" />
-      <Seg value={p.format} onChange={onFormat} options={FORMAT_OPTIONS} />
+      <span data-tour="formats"><Seg value={p.format} onChange={onFormat} options={FORMAT_OPTIONS} /></span>
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function StoryWriter({ p, onFormat }: { p: Project; onFormat: (f: PageFor
       <Toolbar p={p} onFormat={onFormat} onAdd={add} hint="Tell it like a story, scene by scene. Switch to Screenplay whenever you're ready." />
       <div className="ws">
         <SceneList p={p} scenes={scenes} />
-        <div className="main" style={{ padding: '36px 0' }}>
+        <div className="main" data-tour="writer" style={{ padding: '36px 0' }}>
           <div style={{ maxWidth: 820, margin: '0 auto', padding: '0 30px' }}>
             <div className="serif" style={{ fontSize: 40 }}>{p.title}</div>
             {p.logline && <p className="serif ink2" style={{ fontSize: 19, fontStyle: 'italic' }}>{p.logline}</p>}
@@ -172,7 +172,7 @@ export function DialogueWriter({ p, onFormat }: { p: Project; onFormat: (f: Page
       <Toolbar p={p} onFormat={onFormat} onAdd={() => update(p.id, (x) => ({ ...x, script: addScene(x.script).script }))} hint="Just who says what. Enter adds the next line for the other person." />
       <div className="ws">
         <SceneList p={p} scenes={scenes} />
-        <div className="main" style={{ padding: '36px 0' }}>
+        <div className="main" data-tour="writer" style={{ padding: '36px 0' }}>
           <datalist id="dl-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
           <div style={{ maxWidth: 860, margin: '0 auto', padding: '0 30px' }}>
             {scenes.map((s) => {

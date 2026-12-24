@@ -90,7 +90,7 @@ export function AVScript({ p, onFormat }: { p: Project; onFormat: (f: PageFormat
         <span className="serif" style={{ fontSize: 26 }}>“{p.av.title || p.title}”</span>
         {round && <span className="chip">{round.label}</span>}
         <span className="sp" />
-        <Seg value="av" onChange={onFormat} size="sm" options={FORMAT_OPTIONS} />
+        <span data-tour="formats"><Seg value="av" onChange={onFormat} size="sm" options={FORMAT_OPTIONS} /></span>
         <Seg value={version} onChange={setVersion} options={[{ value: 'all', label: 'All versions' }, ...versions.map((v) => ({ value: v, label: v }))]} />
         <button className="btn" onClick={() => setPlay(true)} disabled={!clips.length}><Icon name="play" size={16} />Play animatic</button>
         <button className="btn" onClick={csv}><Icon name="download" size={16} />Export</button>

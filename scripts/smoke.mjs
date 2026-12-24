@@ -9,6 +9,7 @@ const shots = process.argv[3];
 if (shots) mkdirSync(shots, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+await page.addInitScript(() => { if (!sessionStorage.getItem('tour-test')) localStorage.setItem('mise:tour-seen:local', '1'); });
 const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
@@ -145,6 +146,32 @@ await page.getByLabel('Title').fill('Smoke Test Film');
 await page.locator('.dialog button.panel').first().click();
 await page.waitForTimeout(300);
 check(/\/script$/.test(page.url()) && await page.getByText('Use as screenplay action').count() === 0 && await page.getByLabel(/Story of scene/).count() === 1, 'new project opens on story writing');
+
+// Guided tour: first visit offers it; every step should find what it points at
+await page.evaluate(() => { sessionStorage.setItem('tour-test', '1'); localStorage.removeItem('mise:tour-seen:local'); });
+await page.goto(base + '/app');
+await page.waitForTimeout(300);
+check(await page.getByRole('dialog', { name: 'Welcome' }).count() === 1, 'first visit offers the tour');
+await page.getByRole('button', { name: 'Take the tour' }).click();
+const missing = [];
+for (let i = 0; i < 40; i++) {
+  await page.waitForTimeout(450);
+  const title = await page.locator('.tour-card .serif').textContent().catch(() => null);
+  if (!title) break;
+  const spot = await page.locator('.tour-spot').count();
+  if (!spot && i > 0) missing.push(title);
+  if (shots && [1, 6, 13, 17, 19].includes(i)) await snap(`tour-${String(i).padStart(2, '0')}`);
+  const next = page.locator('.tour-card .btn.primary');
+  await next.click();
+}
+console.log('tour steps without a highlight:', missing.join(' | ') || 'none');
+check(await page.locator('.tour').count() === 0, 'tour runs to the end');
+check(missing.length <= 2, `tour highlights its targets (${missing.length} centred)`);
+await page.keyboard.press('?');
+await page.waitForTimeout(200);
+check(await page.getByRole('dialog', { name: 'Help' }).count() === 1, '? opens help');
+await snap('help');
+await page.keyboard.press('Escape');
 
 await browser.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

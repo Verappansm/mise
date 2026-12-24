@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { frameStatus, scenesOf, timeAgo } from '../core/model';
 import { preset } from '../core/sketch';
 import type { PageFormat, Project, ProjectKind } from '../core/types';
 import { useStore } from '../store/store';
+import { HelpButton, tourSeen, useGuide } from '../ui/Guide';
 import { useAuth } from '../sync/auth';
 import { me, syncEnabled } from '../sync/supabase';
 import { CommandBar, useHotkey, type Command } from '../ui/CommandBar';
@@ -69,6 +70,8 @@ export function Home() {
   const [cmd, setCmd] = useState(false);
   const [creating, setCreating] = useState(false);
   useHotkey('mod+k', (e) => { e.preventDefault(); setCmd((x) => !x); });
+  // first visit: offer the tour
+  useEffect(() => { if (!tourSeen()) useGuide.getState().setWelcome(true); }, []);
 
   const all = order.map((id) => projects[id]).filter(Boolean);
   const f = FILTERS.find((x) => x.id === filter);
@@ -128,8 +131,8 @@ export function Home() {
     <div className="col" style={{ height: '100%' }}>
       <header className="topbar" style={{ justifyContent: 'space-between' }}>
         <Link to="/"><Wordmark size={24} /></Link>
-        <button className="search" style={{ width: 'min(600px, 40vw)', height: 40 }} onClick={() => setCmd(true)}><Icon name="search" /><span style={{ flex: 1, textAlign: 'left', fontSize: 15 }}>Search projects, scenes and lines</span><span className="kbd">Ctrl K</span></button>
-        <div className="row" style={{ gap: 14 }}><Link to="/app" className="btn ghost icon" aria-label="Inbox"><Icon name="inbox" /></Link><Avatar id={me().initials} /></div>
+        <button className="search" data-tour="search" style={{ width: 'min(600px, 40vw)', height: 40 }} onClick={() => setCmd(true)}><Icon name="search" /><span style={{ flex: 1, textAlign: 'left', fontSize: 15 }}>Search projects, scenes and lines</span><span className="kbd">Ctrl K</span></button>
+        <div className="row" style={{ gap: 14 }}><HelpButton /><Link to="/app" className="btn ghost icon" aria-label="Inbox"><Icon name="inbox" /></Link><Avatar id={me().initials} /></div>
       </header>
       <div className="ws">
         <aside className="side" style={{ display: 'flex', flexDirection: 'column', padding: '20px 14px' }}>
@@ -156,8 +159,8 @@ export function Home() {
         <main className="main" style={{ padding: '34px 46px' }}>
           <div className="row" style={{ marginBottom: 26, flexWrap: 'wrap', gap: 12 }}>
             <span className="serif grow" style={{ fontSize: 46 }}>{folder ?? 'Projects'}</span>
-            <button className="btn" style={{ height: 42 }} onClick={importFile}><Icon name="upload" />Import FDX or Fountain</button>
-            <button className="btn primary" style={{ height: 42 }} onClick={() => setCreating(true)}><Icon name="plus" />New project</button>
+            <button className="btn" data-tour="import" style={{ height: 42 }} onClick={importFile}><Icon name="upload" />Import FDX or Fountain</button>
+            <button className="btn primary" data-tour="new-project" style={{ height: 42 }} onClick={() => setCreating(true)}><Icon name="plus" />New project</button>
           </div>
           <div className="row" style={{ marginBottom: 24, gap: 10, flexWrap: 'wrap' }}>
             <button className={`chip ${filter === 'all' ? 'dark' : ''}`} style={{ height: 34, padding: '0 14px', fontSize: 15 }} onClick={() => setFilter('all')}>All {all.length}</button>
@@ -189,7 +192,7 @@ export function Home() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 26 }}>{shown.map((p) => <Card key={p.id} p={p} />)}</div>
           )}
         </main>
-        <aside className="inspector" style={{ width: 460, padding: '34px 34px' }}>
+        <aside data-tour="waiting" className="inspector" style={{ width: 460, padding: '34px 34px' }}>
           <div className="row"><span className="serif grow" style={{ fontSize: 32 }}>Waiting on you</span></div>
           <div className="muted" style={{ margin: '4px 0 18px' }}>Approvals, comments and changed scenes across projects</div>
           {waiting.map((w) => (

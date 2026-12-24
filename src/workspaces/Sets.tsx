@@ -66,7 +66,7 @@ export function Sets({ p }: { p: Project }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(280px, 1fr)', gap: 30, marginTop: 24, alignItems: 'start' }}>
                 <div>
                   <div className="row"><span className="label grow" style={{ margin: '0 0 10px' }}>Floor plan or set drawing</span></div>
-                  <DrawPad strokes={sel.plan ?? []} onChange={(plan) => set(sel.id, { plan }, 'plan')} labels={sel.labels ?? []} onLabels={(labels) => set(sel.id, { labels }, 'labels')} stamps={PLAN_STAMPS} />
+                  <div data-tour="drawpad"><DrawPad strokes={sel.plan ?? []} onChange={(plan) => set(sel.id, { plan }, 'plan')} labels={sel.labels ?? []} onLabels={(labels) => set(sel.id, { labels }, 'labels')} stamps={PLAN_STAMPS} /></div>
                   <p className="muted" style={{ fontSize: 13 }}>Walls snap to the grid. Place doors, furniture, cameras and actors from the row above; label rooms with Label a room.</p>
                 </div>
                 <div>

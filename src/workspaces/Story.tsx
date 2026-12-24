@@ -229,12 +229,12 @@ export function Story({ p }: { p: Project }) {
     <>
       <div className="ws">
         <aside className="side" style={{ width: 400, padding: '18px 24px' }}>
-          <Seg value={tab} onChange={setTab} options={[{ value: 'beats', label: 'Beats' }, { value: 'characters', label: 'Characters' }, { value: 'places', label: 'Places' }, { value: 'notes', label: 'Notes' }]} />
-          <div className="label" style={{ marginTop: 26 }}>Logline</div>
+          <span data-tour="story-tabs" style={{ display: 'inline-block' }}><Seg value={tab} onChange={setTab} options={[{ value: 'beats', label: 'Beats' }, { value: 'characters', label: 'Characters' }, { value: 'places', label: 'Places' }, { value: 'notes', label: 'Notes' }]} /></span>
+          <div data-tour="logline"><div className="label" style={{ marginTop: 26 }}>Logline</div>
           <textarea className="serif" value={p.logline} onChange={(e) => set({ logline: e.target.value })} placeholder="One sentence: who wants what, and what stands in the way."
             style={{ width: '100%', border: 0, background: 'none', resize: 'none', fontSize: 24, lineHeight: 1.35, minHeight: 200, padding: 0, outline: 'none' }} aria-label="Logline" />
           <div className="label" style={{ marginTop: 14 }}>Theme</div>
-          <textarea value={p.theme} onChange={(e) => set({ theme: e.target.value })} rows={2} style={{ width: '100%', border: 0, background: 'none', resize: 'none', fontSize: 16, padding: 0, outline: 'none' }} className="ink2" aria-label="Theme" />
+          <textarea value={p.theme} onChange={(e) => set({ theme: e.target.value })} rows={2} style={{ width: '100%', border: 0, background: 'none', resize: 'none', fontSize: 16, padding: 0, outline: 'none' }} className="ink2" aria-label="Theme" /></div>
           <div className="label" style={{ marginTop: 22 }}>Characters</div>
           {p.characters.map((c) => (
             <div key={c.id} className="row" style={{ padding: '7px 0', gap: 12 }}>
@@ -258,10 +258,10 @@ export function Story({ p }: { p: Project }) {
                 <span className="sp" />
                 <span className="row hide-sm" style={{ gap: 6 }}><b className="velvet">A</b>{p.characters.slice(0, 2).map((c) => c.name).join(' and ')}</span>
                 <span className="row hide-sm" style={{ gap: 6, marginRight: 8 }}><b style={{ color: '#2F6F6A' }}>B</b>{p.characters[2]?.name}</span>
-                <Seg value={view} onChange={setView} options={[{ value: 'board', label: 'Board' }, { value: 'outline', label: 'Outline' }, { value: 'timeline', label: 'Timeline' }]} />
+                <span data-tour="story-views"><Seg value={view} onChange={setView} options={[{ value: 'board', label: 'Board' }, { value: 'outline', label: 'Outline' }, { value: 'timeline', label: 'Timeline' }]} /></span>
               </div>
               {view === 'board' && (
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${p.acts.length}, minmax(220px, 1fr))`, gap: 22, alignItems: 'start' }}>
+                <div data-tour="beats" style={{ display: 'grid', gridTemplateColumns: `repeat(${p.acts.length}, minmax(220px, 1fr))`, gap: 22, alignItems: 'start' }}>
                   {p.acts.map((a, ai) => (
                     <div key={ai} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) moveBeat(drag, ai); setDrag(null); }}>
                       <div className="row" style={{ borderBottom: '2px solid var(--line)', paddingBottom: 8, marginBottom: 18 }}>
